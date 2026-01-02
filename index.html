@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>YORIM — E'lon yuborish</title>
+<style>
+  :root{
+    --accent1: #d942ab8c;
+    --accent2: #ffffffff;
+    --bg-gradient-start: rgba(217,66,171,0.08);
+    --bg-gradient-end: #ffffff;
+    --card-bg: rgba(255,255,255,0.86);
+    --muted: #6b6b6b;
+    --input-bg: rgba(217,66,171,0.03);
+    --radius:16px;
+    --text:#111827;
+    --gap:12px;
+    --touch-min:48px;
+  }
+  html,body{height:100%;margin:0}
+  body{ background: linear-gradient(180deg,var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%); font-family: Inter, "Segoe UI", Arial, sans-serif; display:flex;align-items:flex-start;justify-content:center;min-height:100vh; padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);color:var(--text); }
+  .card{ width:920px;max-width:920px;margin:22px auto; background: linear-gradient(180deg, var(--card-bg), rgba(255,255,255,0.96)); border-radius:18px;box-shadow: 0 18px 60px rgba(217,66,171,0.10); padding:20px;border: 1px solid rgba(217,66,171,0.08);position:relative;overflow:hidden;transition: transform .15s ease;display:flex;gap:18px; }
+  .left { width:220px; min-width:180px; display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:6px; } .right { flex:1 }
+  .logo-square{ width:118px;height:118px;border-radius:14px;display:flex;align-items:center;justify-content:center; background: linear-gradient(135deg,var(--accent1), var(--accent2)); box-shadow: 0 10px 28px rgba(217,66,171,0.16), inset 0 1px 0 rgba(255,255,255,0.12); } .logo-svg{width:84%;height:84%} h2{margin:6px 0 0 0;font-size:20px;font-weight:800;color:var(--text);text-align:center;letter-spacing:0.6px} .subtitle{font-size:13px;color:var(--muted);margin-top:2px;text-align:center}
+  .lang-row{position:absolute;right:12px;top:12px;display:flex;gap:8px;z-index:10} .lang-btn{background:transparent;border:1px solid rgba(17,24,39,0.04);color:var(--muted);padding:6px 10px;border-radius:10px;font-weight:700;cursor:pointer;font-size:12px;transition:all .12s ease} .lang-btn.active{background:linear-gradient(90deg,var(--accent1),var(--accent2)); color: #221; border: none; box-shadow: 0 8px 22px rgba(217,66,171,0.12);}
+  label{display:block;font-weight:700;margin-top:12px;font-size:14px;color:var(--text)} input[type="text"], input[type="tel"], input[type="number"], select, textarea, input[type="file"]{ width:100%;padding:12px;border-radius:10px;border:1px solid rgba(17,24,39,0.06);font-size:15px;background:var(--input-bg);color:var(--text);box-sizing:border-box;margin-top:8px;outline:none;min-height:var(--touch-min);transition: box-shadow .12s ease, transform .08s ease; } input:focus, textarea:focus, select:focus{ box-shadow: 0 10px 30px rgba(217,66,171,0.08); transform: translateY(-2px); } textarea{min-height:130px;resize:vertical;padding-top:10px} .row{display:flex;gap:12px} .small{width:50%} .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .age-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .age-row input{width:50%;padding:10px}
+  .preview{margin-top:10px;max-height:200px;object-fit:cover;border-radius:10px;border:1px solid rgba(17,24,39,0.04)}
+  .buttons{display:flex;gap:10px;margin-top:16px} .btn{flex:1;padding:14px;border-radius:12px;border:none;cursor:pointer;font-weight:800;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#111;font-size:16px;box-shadow: 0 14px 32px rgba(217,66,171,0.12);transition: transform .12s ease, box-shadow .12s ease;min-height:var(--touch-min)} .btn:active{transform:translateY(-1px)} .btn:disabled{opacity:.6;cursor:default;transform:none;box-shadow:none}
+  .status{margin-top:12px;font-size:14px;color:var(--muted);min-height:22px;word-break:break-word}
+  @media (max-width:820px) { body{padding:12px} .card{width:100%;max-width:100%;margin:12px 0;flex-direction:column;gap:10px;padding:14px;border-radius:14px} .left{width:100%;flex-direction:row;justify-content:flex-start;gap:14px;padding:6px 2px 0 2px} .logo-square{width:86px;height:86px} h2{font-size:18px;text-align:left} .subtitle{text-align:left;font-size:13px} .form{padding-top:0} .row{flex-direction:column} .small{width:100%} .preview{max-height:140px} .lang-row{top:10px;right:8px} .buttons{display:none} #mobileSendBtn { display:block; position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:1200; } input[type="text"], textarea, select { font-size:16px; padding:14px; min-height:52px; } .age-row{flex-direction:row} }
+  @media (max-width:420px){ :root{--gap:10px} .logo-square{width:76px;height:76px} .card{padding:12px} input[type="text"], textarea, select { font-size:15px; padding:12px; min-height:50px; } #mobileSendBtn{ left:10px; right:10px; bottom:10px } }
+</style>
+</head>
+<body>
+  <div class="card" role="main" aria-labelledby="brand-title">
+    <div class="lang-row" aria-hidden="false">
+      <button class="lang-btn" id="btn-ru" aria-label="Русский">RU</button>
+      <button class="lang-btn active" id="btn-uz" aria-label="O'zbek">UZ</button>
+      <button class="lang-btn" id="btn-en" aria-label="English">EN</button>
+    </div>
+
+    <div class="left" aria-hidden="false">
+      <div class="logo-square" aria-hidden="true">
+        <svg class="logo-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="YORIM logo">
+          <defs>
+            <linearGradient id="yorimGrad" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0%" stop-color="#d942ab" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95"/>
+            </linearGradient>
+          </defs>
+          <path d="M50 12 C62 28 78 40 88 56 C80 72 64 84 50 88 C36 84 20 72 12 56 C22 40 38 28 50 12 Z" fill="url(#yorimGrad)"/>
+          <circle cx="34" cy="34" r="6" fill="#fff"/>
+          <circle cx="66" cy="34" r="6" fill="#fff"/>
+          <path d="M50 46 C56 40 62 46 50 58 C38 46 44 40 50 46 Z" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div style="flex:1;">
+        <h2 id="brand-title">YORIM</h2>
+        <div class="subtitle" id="brand-sub">Yaqin insonlarni topish</div>
+      </div>
+    </div>
+
+    <div class="right">
+      <form class="form" id="mainForm" onsubmit="event.preventDefault(); sendAnnouncement();" aria-describedby="note-required">
+        <label id="label-title" for="title">E'lon sarlavhasi *</label>
+        <input id="title" name="title" type="text" placeholder="Masalan: Qiz do'st izlayman, 26 yosh" required />
+
+        <!-- New separate field: Who are you looking for (seeking) -->
+        <label id="label-seeking" for="seeking">Kim izlayman *</label>
+        <select id="seeking" name="seeking" required>
+          <option value="">Tanlang...</option>
+        </select>
+
+        <!-- Existing category select (now semantic categories for dating site) -->
+        <label id="label-category" for="category">Toifa *</label>
+        <select id="category" name="category" required>
+          <option value="">Toifani tanlang...</option>
+        </select>
+
+        <label id="label-description" for="description">Tavsif</label>
+        <textarea id="description" name="description" placeholder="O'zingiz va nima izlayotganingizni yozing (qiziqishlar, yosh, joylashuv va h.k.)"></textarea>
+
+        <div class="row" aria-hidden="false">
+          <div class="small">
+            <label id="label-price" for="price">Qo'shimcha ma'lumot</label>
+            <input id="price" name="price" type="text" placeholder="Masalan: Sevimli mashg'ulot, til" />
+          </div>
+          <div class="small">
+            <label id="label-region" for="region">Joylashuv</label>
+            <select id="region" name="region">
+              <option value="">Tumanni tanlang...</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Age range -->
+        <label id="label-age-range">Yosh (diapazon)</label>
+        <div class="age-row" aria-hidden="false">
+          <input id="ageFrom" name="ageFrom" type="number" min="18" max="100" placeholder="Dan (18)" />
+          <input id="ageTo" name="ageTo" type="number" min="18" max="100" placeholder="Gacha (35)" />
+        </div>
+
+        <label id="label-phone" for="phone">Kontakt telefoni *</label>
+        <input id="phone" name="phone" type="tel" placeholder="+998..." required inputmode="tel" />
+
+        <label id="label-phone2" for="phone2">Zaxira telefon</label>
+        <input id="phone2" name="phone2" type="tel" placeholder="+998..." inputmode="tel" />
+
+        <label id="label-extra" for="extra">Qo'shimcha ma'lumot</label>
+        <input id="extra" name="extra" type="text" placeholder="Masalan: Chekish/chekmayman, hayvonlar bilan" />
+
+        <label id="label-photo" for="photo">Rasm (tavsiya etiladi)</label>
+        <input id="photo" name="photo" type="file" accept="image/*" />
+        <img id="preview" class="preview" style="display:none" alt="Rasm prevyu" />
+
+        <div class="note" id="note-required">Yulduzcha (*) bilan belgilangan maydonlar majburiy.</div>
+
+        <div class="buttons">
+          <button class="btn" id="sendBtnDesktop" type="button" onclick="sendAnnouncement()">📨 Yuborish</button>
+        </div>
+
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+
+  <button id="mobileSendBtn" class="btn" style="display:none" aria-hidden="true" onclick="sendAnnouncement()">📨 Yuborish</button>
+
+<script>
+/* --- keep your bot token/chat id as before --- */
+const botToken = "8445513528:AAFi68rG2PeBo-O5iFgMw4-D0rzOTX85ktY";
+const chatId = "-1003694271700";
+
+/* Translations + new 'seeking' labels */
+const translations = {
+  ru: {
+    brandTitle: "YORIM",
+    brandSub: "Найди близких",
+    labels: {
+      title: "Заголовок объявления *",
+      title_ph: "Краткий заголовок (напр.: Ищу серьёзные отношения)",
+      seeking: "Кого ищете *",
+      seeking_ph: "Напр.: Мужчину/Женщину/Пару",
+      category_ph: "Выберите категорию...",
+      description: "Описание",
+      description_ph: "Опишите себя и что ищете (интересы, возраст, место и т.д.)",
+      price: "Доп. информация",
+      region_ph: "Выберите район...",
+      age_range: "Возраст (диапазон)",
+      phone: "Контактный телефон *",
+      phone_ph: "+998...",
+      phone2: "Запасной телефон",
+      extra: "Дополнительная информация",
+      photo: "Фото (рекомендуется)",
+      note: "Поля, отмеченные * обязательны.",
+      sendBtn: "📨 Отправить",
+      sending: "Отправка...",
+      requiredMsg: "Пожалуйста, заполните обязательные поля (Заголовок, Кого ищете, Категория, Телефон).",
+      ok_photo: "✅ Объявление успешно отправлено (с фото).",
+      ok_text: "✅ Объявление успешно отправлено (текст).",
+      error_send: "Ошибка отправки: "
+    },
+    seekingOptions: ["Ищу мужчину","Ищу женщину","Ищу пару","Ищу друзей","Ищу онлайн-общение","Открыт(а) к предложениям"],
+    categories: ["Дружба","Серьёзные отношения","Свободные встречи (флирт)","Долгосрочные знакомства","Онлайн-общение","Путешествия/Сопровождение","❤‍🩹+"],
+    regions: ["Чиланзар","Юнусабад","Мирзо-Улугбек","Яшнабад","Яккасарай","Сергели","Учтепа","Алмазар","Другой"]
+  },
+  en: {
+    brandTitle: "YORIM",
+    brandSub: "Find people nearby",
+    labels: {
+      title: "Ad title *",
+      title_ph: "Short title (e.g.: Looking for serious relationship)",
+      seeking: "Seeking *",
+      seeking_ph: "e.g.: Man/Woman/Couple",
+      category_ph: "Select category...",
+      description: "Description",
+      description_ph: "Describe yourself and what you're looking for (interests, age, location, etc.)",
+      price: "Extra info",
+      region_ph: "Select district...",
+      age_range: "Age (range)",
+      phone: "Contact phone *",
+      phone_ph: "+998...",
+      phone2: "Backup phone",
+      extra: "Additional info",
+      photo: "Photo (recommended)",
+      note: "Fields marked with * are required.",
+      sendBtn: "📨 Send",
+      sending: "Sending...",
+      requiredMsg: "Please fill required fields (Title, Seeking, Category, Phone).",
+      ok_photo: "✅ Announcement sent (with photo).",
+      ok_text: "✅ Announcement sent (text).",
+      error_send: "Send error: "
+    },
+    seekingOptions: ["Looking for a man","Looking for a woman","Looking for a couple","Friendship","Online chats","Open to suggestions"],
+    categories: ["Friendship","Serious relationship","Casual dating","Long-term relationship","Online chats","Travel partner","❤‍🩹+"],
+    regions: ["Chilanzor","Yunusobod","Mirzo-Ulug'bek","Yashnobod","Yakkasaroy","Sergeli","Uchtepa","Almazar","Other"]
+  },
+  uz: {
+    brandTitle: "YORIM",
+    brandSub: "Yaqin insonlarni topish",
+    labels: {
+      title: "E'lon sarlavhasi *",
+      title_ph: "Qisqa sarlavha (masalan: Qiz do'st izlayman)",
+      seeking: "Kim izlayman *",
+      seeking_ph: "Mas: Yigit/Qiz/Juftlik",
+      category_ph: "Toifani tanlang...",
+      description: "Tavsif",
+      description_ph: "O'zingiz va nima izlayotganingizni yozing (qiziqishlar, yosh, joylashuv va h.k.)",
+      price: "Qo'shimcha ma'lumot",
+      region_ph: "Tumanni tanlang...",
+      age_range: "Yosh (diapazon)",
+      phone: "Kontakt telefoni *",
+      phone_ph: "+998...",
+      phone2: "Zaxira telefon",
+      extra: "Qo'shimcha ma'lumot",
+      photo: "Rasm (tavsiya etiladi)",
+      note: "Yulduzcha (*) bilan belgilangan maydonlar majburiy.",
+      sendBtn: "📨 Yuborish",
+      sending: "Yuborilmoqda...",
+      requiredMsg: "Iltimos, majburiy maydonlarni to'ldiring (Sarlavha, Kim izlayman, Toifa, Telefon).",
+      ok_photo: "✅ E'lon muvaffaqiyatli yuborildi (rasm bilan).",
+      ok_text: "✅ E'lon muvaffaqiyatli yuborildi (matn).",
+      error_send: "Yuborishda xato: "
+    },
+    seekingOptions: ["Yigit izlayman","Qiz izlayman","Juftlik izlayman","Do'stlik","Onlayn suhbatlar","Takliflarga ochiqman"],
+    categories: ["Do'stlik","Jiddiy munosabat","Tasodifiy uchrashuv","Uzoq muddatli munosabat","Onlayn suhbatlar","Sayohat sherigi","❤‍🩹+"],
+    regions: ["Chilonzor","Yunusobod","Mirzo-Ulug'bek","Yashnobod","Yakkasaroy","Sergeli","Uchtepa","Almazar","Boshqa"]
+  }
+};
+
+let currentLang = "uz";
+
+/* Utils */
+function escapeHtml(str){ if(!str) return ""; return String(str).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"','&quot;'); }
+function setStatus(text, isError=false){ const s = document.getElementById("status"); s.textContent = text || ""; s.style.color = isError ? "#ff6b6b" : "#2a8f6a"; }
+
+/* Populate selects: seeking, category, region */
+function populateOptions(lang){
+  const t = translations[lang];
+  const seeking = document.getElementById("seeking");
+  const cat = document.getElementById("category");
+  const reg = document.getElementById("region");
+  seeking.length = 0; cat.length = 0; reg.length = 0;
+
+  const s0 = document.createElement("option"); s0.value = ""; s0.textContent = t.labels.seeking_ph || "—"; seeking.appendChild(s0);
+  t.seekingOptions.forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; seeking.appendChild(o); });
+
+  const c0 = document.createElement("option"); c0.value = ""; c0.textContent = t.labels.category_ph; cat.appendChild(c0);
+  t.categories.forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; cat.appendChild(o); });
+
+  const r0 = document.createElement("option"); r0.value = ""; r0.textContent = t.labels.region_ph; reg.appendChild(r0);
+  t.regions.forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; reg.appendChild(o); });
+}
+
+/* Apply translations to labels and placeholders */
+function applyTranslations(lang){
+  const t = translations[lang].labels;
+  document.getElementById("brand-title").textContent = translations[lang].brandTitle;
+  document.getElementById("brand-sub").textContent = translations[lang].brandSub;
+
+  document.getElementById("label-title").textContent = t.title;
+  document.getElementById("title").placeholder = t.title_ph;
+
+  document.getElementById("label-seeking").textContent = t.seeking || "Kim izlayman *";
+  // seeking placeholder text is in the first <option> populated by populateOptions
+
+  document.getElementById("label-category").textContent = (lang === "uz") ? "Toifa *" : (lang === "ru") ? "Категория *" : "Category *";
+  document.getElementById("label-description").textContent = t.description;
+  document.getElementById("description").placeholder = t.description_ph;
+  document.getElementById("label-price").textContent = t.price;
+  document.getElementById("label-region").textContent = t.region_ph;
+  document.getElementById("label-age-range").textContent = t.age_range;
+  document.getElementById("label-phone").textContent = t.phone;
+  document.getElementById("phone").placeholder = t.phone_ph;
+  document.getElementById("label-phone2").textContent = t.phone2;
+  document.getElementById("phone2").placeholder = t.phone_ph;
+  document.getElementById("label-extra").textContent = t.extra;
+  document.getElementById("label-photo").textContent = t.photo;
+  document.getElementById("note-required").textContent = t.note;
+  document.getElementById("sendBtnDesktop").textContent = t.sendBtn;
+  document.getElementById("mobileSendBtn").textContent = t.sendBtn;
+  setStatus("");
+}
+
+/* Language buttons */
+document.getElementById("btn-ru").addEventListener("click", ()=> setLanguage("ru"));
+document.getElementById("btn-en").addEventListener("click", ()=> setLanguage("en"));
+document.getElementById("btn-uz").addEventListener("click", ()=> setLanguage("uz"));
+
+function setLanguage(lang){
+  currentLang = lang;
+  applyTranslations(lang);
+  populateOptions(lang);
+  document.querySelectorAll(".lang-btn").forEach(b=>b.classList.remove("active"));
+  const el = document.getElementById("btn-"+lang); if(el) el.classList.add("active");
+}
+
+/* Photo preview */
+const photoInput = document.getElementById("photo");
+const preview = document.getElementById("preview");
+photoInput.addEventListener("change", () => {
+  const f = photoInput.files[0];
+  if(f){ const url = URL.createObjectURL(f); preview.src = url; preview.style.display = "block"; } else { preview.style.display = "none"; }
+});
+
+/* Reset form must clear new fields */
+function resetForm(){
+  document.getElementById("title").value = "";
+  document.getElementById("seeking").value = "";
+  document.getElementById("category").value = "";
+  document.getElementById("description").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("region").value = "";
+  document.getElementById("ageFrom").value = "";
+  document.getElementById("ageTo").value = "";
+  document.getElementById("phone").value = "";
+  document.getElementById("phone2").value = "";
+  document.getElementById("extra").value = "";
+  document.getElementById("photo").value = "";
+  preview.style.display = "none";
+}
+
+/* Send announcement: includes seeking and age range in caption */
+async function sendAnnouncement(){
+  const t = translations[currentLang].labels;
+  const sendBtnDesktop = document.getElementById("sendBtnDesktop");
+  const mobileBtn = document.getElementById("mobileSendBtn");
+  if(sendBtnDesktop) sendBtnDesktop.disabled = true;
+  if(mobileBtn) mobileBtn.disabled = true;
+  setStatus(t.sending);
+
+  try {
+    const title = document.getElementById("title").value.trim();
+    const seeking = document.getElementById("seeking").value;
+    const category = document.getElementById("category").value;
+    const description = document.getElementById("description").value.trim();
+    const price = document.getElementById("price").value.trim();
+    const region = document.getElementById("region").value;
+    const ageFrom = document.getElementById("ageFrom").value.trim();
+    const ageTo = document.getElementById("ageTo").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const phone2 = document.getElementById("phone2").value.trim();
+    const extra = document.getElementById("extra").value.trim();
+    const photoFile = photoInput.files[0];
+
+    if(!title || !seeking || !category || !phone){
+      setStatus(t.requiredMsg, true);
+      if(sendBtnDesktop) sendBtnDesktop.disabled = false;
+      if(mobileBtn) mobileBtn.disabled = false;
+      return;
+    }
+
+    // Normalize age text
+    let ageText = "—";
+    if(ageFrom && ageTo){
+      ageText = `${escapeHtml(ageFrom)} — ${escapeHtml(ageTo)}`;
+    } else if(ageFrom && !ageTo){
+      ageText = `From ${escapeHtml(ageFrom)}`;
+    } else if(!ageFrom && ageTo){
+      ageText = `Up to ${escapeHtml(ageTo)}`;
+    }
+
+    const headerLine = (currentLang === "ru") ? "<b>📣 Новое объявление — YORIM</b>" : (currentLang === "en") ? "<b>📣 New announcement — YORIM</b>" : "<b>📣 Yangi e'lon — YORIM</b>";
+
+    const lines = [];
+    lines.push(headerLine);
+    lines.push(`<b>🏷️ ${escapeHtml(t.title || "Title")}:</b> ${escapeHtml(title)}`);
+    lines.push(`<b>🔎 ${escapeHtml((currentLang==="ru")?translations.ru.labels.seeking: (currentLang==="en")?translations.en.labels.seeking : translations.uz.labels.seeking)}:</b> ${escapeHtml(seeking)}`);
+    lines.push(`<b>📂 ${escapeHtml((currentLang==="ru")? "Категория": (currentLang==="en")? "Category":"Toifa")}:</b> ${escapeHtml(category)}`);
+    lines.push(`<b>📝 ${escapeHtml(t.description)}:</b> ${escapeHtml(description || "—")}`);
+    lines.push(`<b>💬 ${escapeHtml(t.price)}:</b> ${escapeHtml(price || "—")}`);
+    lines.push(`<b>🔢 ${escapeHtml(t.age_range)}:</b> ${escapeHtml(ageText)}`);
+    lines.push(`<b>📍 ${escapeHtml((currentLang==="ru")? "Местоположение": (currentLang==="en")? "Location":"Joylashuv")}:</b> ${escapeHtml(region || "—")}`);
+    lines.push(`<b>📞 ${escapeHtml(t.phone)}:</b> ${escapeHtml(phone)}`);
+    lines.push(`<b>☎️ ${escapeHtml(t.phone2)}:</b> ${escapeHtml(phone2 || "—")}`);
+    lines.push(`<b>ℹ️ ${escapeHtml(t.extra || translations[currentLang].labels.extra)}:</b> ${escapeHtml(extra || "—")}`);
+
+    const captionText = lines.join("\n");
+
+    if(photoFile){
+      const fd = new FormData();
+      fd.append("chat_id", chatId);
+      fd.append("photo", photoFile);
+      fd.append("caption", captionText);
+      fd.append("parse_mode", "HTML");
+      const url = `https://api.telegram.org/bot${botToken}/sendPhoto`;
+      const res = await fetch(url, { method: "POST", body: fd });
+      const json = await res.json();
+      if(json.ok){ setStatus(t.ok_photo); resetForm(); } else { setStatus(t.error_send + (json.description || "unknown"), true); }
+    } else {
+      const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+      const payload = { chat_id: chatId, text: captionText, parse_mode: "HTML" };
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type":"application/json" }, body: JSON.stringify(payload) });
+      const json = await res.json();
+      if(json.ok){ setStatus(t.ok_text); resetForm(); } else { setStatus(t.error_send + (json.description || "unknown"), true); }
+    }
+
+  } catch(err){
+    setStatus(err.message || "Error", true);
+  } finally {
+    if(sendBtnDesktop) sendBtnDesktop.disabled = false;
+    if(mobileBtn) mobileBtn.disabled = false;
+  }
+}
+
+/* Mobile button visibility */
+function updateMobileButton() {
+  const mobileBtn = document.getElementById("mobileSendBtn");
+  const desktopButtons = document.querySelector(".buttons");
+  if(window.matchMedia("(max-width:820px)").matches){
+    mobileBtn.style.display = "block"; mobileBtn.setAttribute("aria-hidden","false");
+    if(desktopButtons) desktopButtons.style.display = "none";
+  } else {
+    mobileBtn.style.display = "none"; mobileBtn.setAttribute("aria-hidden","true");
+    if(desktopButtons) desktopButtons.style.display = "flex";
+  }
+}
+
+/* Init */
+window.addEventListener("DOMContentLoaded", ()=>{
+  setLanguage(currentLang);
+  updateMobileButton();
+  window.addEventListener("resize", updateMobileButton);
+  window.addEventListener("orientationchange", updateMobileButton);
+});
+</script>
+</body>
+</html>
